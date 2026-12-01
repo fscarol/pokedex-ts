@@ -13,7 +13,7 @@ export type State = {
 export type CLICommand = {
     name: string;
     description: string;
-    callback: (state: State) => Promise<void>;
+    callback: (state: State, ...args: string[]) => Promise<void>;
 };
 
 export function initState():State {
@@ -26,7 +26,7 @@ export function initState():State {
     return {
         interface: rl,
         commands: getCommands(),
-        pokeAPI: new PokeAPI(),
+        pokeAPI: new PokeAPI(300000),
         nextLocationsURL: null,
         prevLocationsURL: null
     };

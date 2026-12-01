@@ -3,6 +3,7 @@ import { commandExit } from './command_exit.js';
 import { commandHelp } from './command_help.js';
 import { commandMap } from './command_map.js';
 import { commandMapBack } from './command_map_back.js';
+import { commandExplore } from './command_explore.js';
 
 export function getCommands(): Record<string, CLICommand> {
     return {
@@ -25,6 +26,11 @@ export function getCommands(): Record<string, CLICommand> {
             name: 'mapb',
             description: 'Displays the names of the previous 20 location areas in the Pokemon world',
             callback: commandMapBack
+        },
+        explore: {
+            name: 'explore',
+            description: 'Explore a pokemon area',
+            callback: commandExplore
         }
     }
 }

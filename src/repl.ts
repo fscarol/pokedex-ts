@@ -14,7 +14,7 @@ export async function startREPL(state:State): Promise<void> {
             let command = registry[input[0]];
             if (command) {
                 try {
-                    await command.callback(state);
+                    await command.callback(state, ...input.slice(1));
                 } catch (err) {
                     if (err instanceof Error) {
                         console.log(err.message);
