@@ -39,6 +39,39 @@ export class PokeAPI {
         }
     }
 
+    async fetchPokemon(pokemonName: string): Promise<Pokemon> {
+        const pokemonURL = PokeAPI.baseURL + '/pokemon/' + pokemonName;
+        const cachedResult = this.cache.get<Pokemon>(pokemonURL);
+        if (cachedResult === undefined) {
+            const response = await fetch(pokemonURL);
+            if (!response.ok) {
+                throw new Error(`${response.status}: Something went wron catching this pokemon`);
+            }
+            const data = await response.json();
+
+            const pokemonStats = data.stats.reduce((acc: Record<string, number>, item: {base_stat: number; stat: {name: string} }) => {
+                acc[item.stat.name] = item.base_stat;
+                return acc;
+            }, {} as Record<string, number>);
+
+            const pokemonTypes = data.types.map((item: {slot: number, type: { name: string, url: string }}) => item.type.name);
+
+            const pokemon:Pokemon = {
+                name: data.name,
+                base_experience: data.base_experience,
+                weight: data.weight,
+                height: data.height,
+                stats: pokemonStats,
+                types: pokemonTypes
+            }
+
+            this.cache.add(pokemonURL, pokemon);
+            return pokemon;
+        } else {
+            return cachedResult;
+        }
+    }
+
     closeCache() {
         this.cache.stopReapLoop();
     }
@@ -60,4 +93,13 @@ export type Location = {
             url: string
         }
     }[]
+}
+
+export type Pokemon = {
+    name: string,
+    base_experience: number,
+    height: number,
+    weight: number,
+    stats: Record<string, number>
+    types: string[]
 }
